@@ -113,6 +113,14 @@ export default function App() {
     };
   }, []);
 
+  const getCookieValue = (name: string): string | undefined => {
+    const prefix = `${name}=`;
+    const match = document.cookie
+      .split('; ')
+      .find((entry) => entry.startsWith(prefix));
+    return match ? decodeURIComponent(match.slice(prefix.length)) : undefined;
+  };
+
   const handleWhatsAppClick = () => {
     if (typeof window.fbq === 'function') {
       window.fbq('track', 'Contact', {
@@ -120,6 +128,26 @@ export default function App() {
         content_category: 'Lead',
       });
     }
+
+    const eventId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+    void fetch('/api/meta/lead', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        source: 'whatsapp_click',
+        eventId,
+        eventSourceUrl: window.location.href,
+        fbp: getCookieValue('_fbp'),
+        fbc: getCookieValue('_fbc'),
+      }),
+      keepalive: true,
+    }).catch(() => {});
   };
 
   return (
