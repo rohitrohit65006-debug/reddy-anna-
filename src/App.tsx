@@ -122,17 +122,26 @@ export default function App() {
   };
 
   const handleWhatsAppClick = () => {
+    const eventId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
     if (typeof window.fbq === 'function') {
       window.fbq('track', 'Contact', {
         content_name: 'WhatsApp Contact',
         content_category: 'Lead',
       });
+      window.fbq(
+        'track',
+        'Lead',
+        {
+          content_name: 'WhatsApp Contact',
+          content_category: 'Lead',
+        },
+        { eventID: eventId },
+      );
     }
-
-    const eventId =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
     void fetch('/api/meta/lead', {
       method: 'POST',
